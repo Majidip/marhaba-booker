@@ -5,7 +5,6 @@
   var DEFAULT_URL = 'https://fbbzbwihvhiwapkffdge.supabase.co';
   var DEFAULT_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZiYnpid2lodmhpd2Fwa2ZmZGdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2MjM1NTQsImV4cCI6MjEwOTE5OTU1NH0.vznUHGRkLZxLeV8s2XWRVu74Zw-k_MMyftRE-SVoDoc';
   var DOMAIN = '@marhaba.local';
-  var SKIP = 'dms_login_skip';
   var TOAST = 'dms_login_toast';
 
   var local, tab, url, apiKey, sessionKey;
@@ -23,7 +22,6 @@
   var query = new URLSearchParams(location.search);
   if (query.has('relogin')) {
     local.removeItem(sessionKey);
-    tab.removeItem(SKIP);
     query.delete('relogin');
     var rest = query.toString();
     history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
@@ -67,17 +65,9 @@
     var pass = el('input', { id: 'dms-login-pass', type: 'password', placeholder: 'Password', autocomplete: 'current-password' }, field);
     var msg = el('div', { id: 'dms-login-msg' }, 'min-height:20px;margin-bottom:10px;color:#fda4af');
     var ok = el('button', { id: 'dms-login-btn', type: 'submit', textContent: 'Login' }, button + 'background:#2563eb;color:#fff');
-    var skip = el('button', { id: 'dms-login-skip', type: 'button', textContent: 'Baad mein' },
-      button + 'background:transparent;color:#94a3b8;margin-top:8px');
-    var note = el('div', { textContent: 'Account abhi nahi mila? "Baad mein" dabayein.' }, 'color:#64748b;text-align:center;margin-top:8px;font-size:12px');
-    [title, hint, user, pass, msg, ok, skip, note].forEach(function (n) { form.appendChild(n); });
+    [title, hint, user, pass, msg, ok].forEach(function (n) { form.appendChild(n); });
     overlay.appendChild(form);
     document.body.appendChild(overlay);
-
-    skip.addEventListener('click', function () {
-      try { tab.setItem(SKIP, '1'); } catch (e) { /* only skips this once */ }
-      overlay.remove();
-    });
 
     var busy = false;
     form.addEventListener('submit', function (event) {
@@ -113,7 +103,7 @@
       }, function () {
         msg.textContent = 'Internet nahi chal raha, dobara koshish karein';
       }).catch(function () {
-        msg.textContent = 'Login mehfooz nahi ho saka. "Baad mein" dabayein.';
+        msg.textContent = 'Login mehfooz nahi ho saka. App band kar ke dobara kholein.';
       }).then(function () {
         clearTimeout(timer);
         busy = false;
@@ -125,7 +115,7 @@
   function start() {
     var name = tab.getItem(TOAST);
     if (name) { tab.removeItem(TOAST); showToast(name); }
-    if (!hasSession() && !tab.getItem(SKIP)) showLogin();
+    if (!hasSession()) showLogin();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
